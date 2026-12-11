@@ -349,7 +349,7 @@ const CASES=[
  after:{},
  hist:{cc:"The knife slipped while I was cutting meat and went into my palm.",onset:"Forty minutes ago. I held a towel on it.",assoc:"All my fingers move and feel normal. No numbness.",pmh:"Nothing.",meds:"None.",allergy:"No allergies.",social:"Right-handed chef. Had a tetanus booster 3 years ago after a burn."},
  key:['look'],req:[['lido'],['suture']],ok:[],harm:[],proc:'suture',
- wound:{site:'palm of the hand',skl:'palm',pickT:'Palm laceration: thick skin that bends with every grip. Pick the right size and material.',
+ wound:{site:'palm of the hand',skl:'palm',head:'palm',pickT:'Palm laceration: thick skin that bends with every grip. Pick the right size and material.',
   sut:[['6-0 nylon','Too fine for the thick skin of the palm: it will cut through.'],['4-0 nylon',''],['5-0 nylon','ok'],['3-0 Vicryl (absorbable, braided)','Braided absorbable is not for skin; on the palm it lumps and inflames. Use nylon.']],
   okMsg:'5-0 works, but 4-0 nylon holds better in thick palm skin.',goodMsg:'4-0 monofilament nylon: right for the palm. Out in about 10–14 days.',
   q:{t:'Before you close a palm cut',h:'Which checks make it safe to close it in clinic?',ch:[['Test FDP and FDS in every finger, and sensation on both sides of each finger',1,'Right: a cut flexor tendon or digital nerve needs a hand surgeon, not clinic sutures. All normal here.'],['A grip-strength test is enough',0,'Grip can look normal with a partly cut tendon. Test each tendon separately (FDP: bend the fingertip; FDS: bend the middle joint with the other fingers held straight).'],['Nothing: it is a short cut',0,'Short palm cuts can still divide tendons and nerves. Always test each finger first.']]}},
@@ -1182,8 +1182,16 @@ function pGeo(){if(PG)return PG;const G={},uc=[.012,.5];
   [revGeo({ph0:-F,ph1:F,seg:32,rows:6,zs:.8,prof:t=>[.29-.17*t,-.43+t*.24]})]]);
  H.cap=shell(-F,F,hlF(.075,.02,-.06),.178,t=>.022+.006*t);
  G.hair=H;
- G.beard=mergeGeo([[shell(-1.42,1.42,-.168,ph=>{const a=Math.min(1,Math.abs(ph)/.7);return -.092+.05*a*a*(3-2*a)},t=>.006+.01*(1-t),24,8)],[shell(-.46,.46,ph=>-.067-.016*(ph/.46)**2,-.043,(t,ph)=>.006+.006*Math.sin(Math.PI*Math.min(1,t*1.4)),16,5)]]);
- G.zbeard=mergeGeo([[shell(-1.6,1.6,-.168,ph=>{const a=Math.min(1,Math.abs(ph)/.75);return -.094+.06*a*a*(3-2*a)},(t,ph)=>.016+.03*(1-t)+.004*Math.sin(ph*15),28,10)],[new THREE.SphereGeometry(.1,16,12),TM4(0,-.2,.065,0,0,0,1.02,1.3,.7)],[shell(-.4,.4,-.06,-.042,ph=>.014+.006*Math.cos(ph*4),10,2)]]);
+ const jawY=ph=>{const c=Math.cos(ph);return c>=0?-.128+.066*(1-Math.pow(c,1.4)):-.062-.028*(-c)};
+ G.beard=mergeGeo([[shell(-1.42,1.42,ph=>jawY(ph)-.026,ph=>{const a=Math.min(1,Math.abs(ph)/.7);return -.092+.05*a*a*(3-2*a)},(t,ph)=>.006+.009*Math.sin(Math.PI*Math.min(1,t*1.6))+.0018*Math.sin(ph*17),28,9)],[shell(-.46,.46,ph=>-.067-.016*(ph/.46)**2,-.043,(t,ph)=>.006+.006*Math.sin(Math.PI*Math.min(1,t*1.4)),16,5)]]);
+ G.zbeard=mergeGeo([[shell(-1.6,1.6,ph=>jawY(ph)-.03,ph=>{const a=Math.min(1,Math.abs(ph)/.75);return -.094+.06*a*a*(3-2*a)},(t,ph)=>.01+.011*Math.sin(Math.PI*Math.min(1,t*1.5))+.004*Math.sin(ph*15),30,10)],[shell(-.4,.4,-.06,-.042,ph=>.014+.006*Math.cos(ph*4),10,2)]]);
+ // long beard: hangs from the chin and jaw in front of the neck (never touching it), tapering to a point that rests on the chest; wavy locks, ragged tips
+ {const P=[],U=[],I=[],R=18,C=30,yT=-.09,yB=-.38,L=(a,b,t)=>a+(b-a)*t,K=(T,y)=>{for(let i=1;i<T.length;i++)if(y>=T[i][0]){const a=T[i-1],b=T[i],u=(y-a[0])/(b[0]-a[0]);return L(a[1],b[1],u*u*(3-2*u))}return T[T.length-1][1]};
+  const ZC=[[-.09,.06],[-.16,.105],[-.25,.135],[-.38,.175]],DD=[[-.09,.06],[-.16,.05],[-.25,.045],[-.33,.032],[-.38,.006]],WW=[[-.09,.102],[-.16,.098],[-.25,.078],[-.32,.05],[-.38,.006]];
+  for(let j=0;j<=R;j++){const t=j/R,y=L(yT,yB,Math.pow(t,.9));for(let i=0;i<=C;i++){const th=i/C*2*Math.PI,wv=.005*Math.sin(th*11+y*38)+.003*Math.sin(th*5-y*60);
+    P.push((K(WW,y)+wv)*Math.sin(th),y+.006*Math.sin(th*7)*t,K(ZC,y)-(K(DD,y)+wv)*Math.cos(th));U.push(i/C,1-t)}}
+  for(let j=0;j<R;j++)for(let i=0;i<C;i++){const a=j*(C+1)+i,b=a+1,c=a+C+1,d=c+1;I.push(a,c,b,b,c,d)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();G.zbeardL=g}
  G.mask=shell(-1.25,1.25,-.135,-.004,t=>.012+.012*Math.sin(Math.PI*t),22,6);
  // doctor coat (open at the front), lapels and pockets
  const CTS=spline3([[.224,.62],[.217,.72],[.205,.84],[.19,.95],[.172,1.05],[.174,1.13],[.186,1.22],[.2,1.3],[.208,1.37],[.209,1.42],[.198,1.465],[.17,1.5],[.125,1.53],[.09,1.552]],3),coatG=fem=>revGeo({ph0:.26,ph1:2*F-.26,seg:22,rows:CTS.length-1,xs:1.2,zs:.71,prof:(t,ph)=>{const p=CTS[Math.round(t*(CTS.length-1))];return [bodyMod(ph,p[1],p[0],fem,true)+(p[1]<1.02?.0045*Math.sin(ph*6+.5)*(1.02-p[1])/.4:0),p[1]]}});
@@ -1239,6 +1247,7 @@ function beardTex(){if(BEARDTX)return BEARDTX;BEARDTX=canvasTex(256,256,(x,w,h)=
   // soft, uneven edges: the cheek line (top) and both ends fade out in stubble, never a hard line
   const cutY=X=>{const e=Math.min(X,w-1-X)/w;return 26+7*Math.sin(X*.08)+4*Math.sin(X*.21+1)+(e<.14?(.14-e)*1100:0)};
   x.globalCompositeOperation='destination-out';x.fillStyle='#000';for(let X=0;X<w;X++)x.fillRect(X,0,1,Math.min(h,cutY(X)))
+  {const cb=X=>h-10-5*Math.sin(X*.07+1)-3*Math.sin(X*.19);for(let X=0;X<w;X++){const c=cb(X);x.fillRect(X,c,1,h-c)}x.globalCompositeOperation='source-over';for(let i=0;i<900;i++){const X=r()*w,c=cb(X)-3,k=90+r()*120|0;x.strokeStyle=`rgb(${k},${k},${k})`;x.lineWidth=.6+r()*.6;x.beginPath();x.moveTo(X,c);x.lineTo(X+(r()-.5)*3,c+2+r()*7);x.stroke()}x.globalCompositeOperation='destination-out'}
   // stubble: sparse short hairs above the edge so the cheek line fades instead of stopping
   x.globalCompositeOperation='source-over';for(let i=0;i<1600;i++){const X=r()*w,c=cutY(X),Y=c-Math.pow(r(),2)*24,k=90+r()*120|0;if(Y>h)continue;x.strokeStyle=`rgb(${k},${k},${k})`;x.lineWidth=.6+r()*.6;x.beginPath();x.moveTo(X,Y);x.lineTo(X+(r()-.5)*3,Y+3+r()*5);x.stroke()}});return BEARDTX}
 function hairMat(c,beard){const k=c+(beard?'b':'h');if(!HAIRMC[k])HAIRMC[k]=new THREE.MeshStandardMaterial({color:lin(c),map:beard?beardTex():hairTex(),alphaTest:.42,roughness:.78,side:THREE.DoubleSide});return HAIRMC[k]}
@@ -1342,7 +1351,7 @@ function makePerson(skin,shirt,hair,o={}){const G=pGeo(),r=o.rng||Math.random,fe
  const eye=o.eye||(SK.indexOf(skin)>2?EYEC[r()*3|0]:EYEC[r()*EYEC.length|0]),brow=o.brow||(isGrey(hair)?'#9e9e9e':['#d9b26b','#a8642a'].includes(hair)?'#8a5a2b':'#2a1d16');
  pMesh(fem?G.headF:G.headM,faceMat(skin,{brow,eye,f:fem,old,smile:o.smile!==undefined?o.smile:r()<.6}),hd);
  if(style!=='none')pMesh(G.hair[style]||G.hair.short,style==='hijab'?clothMat(o.scarf||SCARF[r()*SCARF.length|0],'weave',1):hairMat(hair),hd);
- const beard=o.beard!==undefined?o.beard:(!fem&&r()<.28);if(beard)pMesh(beard==='zeus'?G.zbeard:G.beard,hairMat(hair,1),hd);
+ const beard=o.beard!==undefined?o.beard:(!fem&&r()<.28);if(beard){pMesh(beard==='zeus'?G.zbeard:G.beard,hairMat(hair,1),hd);if(beard==='zeus')pMesh(G.zbeardL,hairMat(hair),hd)}
  const ind=new THREE.Mesh(new THREE.OctahedronGeometry(.09),new THREE.MeshBasicMaterial({color:0x4cd480}));ind.position.y=2.15;g.add(ind);
  g.userData={legs,arms,ind,head:hd,hip,torso,fem,style,knees:legs.map(l=>l.userData.knee),elbows:arms.map(a=>a.userData.elbow)};return g}
 let badgeM=null;
@@ -2941,9 +2950,11 @@ function abgGame3D(){if(S.syr<=0)return toast('You need a syringe.','bad');
  go('allen1')})}
 
 /* suture scene heads: an ellipsoid head whose surface carries the wound (W follows it), with a face around an eyebrow wound or hair, ears and hairline around a scalp wound */
-const SUTHD={brow:{rx:3.7,ry:2.7,rz:4.4,cx:2.05,cz:1.5},scalp:{rx:2.5,ry:2.5,rz:3.0,cx:0,cz:.35}};
-function sutHeadS(H,X,Z){const q=1-((X-H.cx)/H.rx)**2-((Z-H.cz)/H.rz)**2;return H.ry*Math.sqrt(Math.max(0,q))-H.y0}
-function sutHead(kind,PSK,S3){const H=Object.assign({},SUTHD[kind]);H.y0=H.ry*Math.sqrt(1-(H.cx/H.rx)**2-(H.cz/H.rz)**2);
+const SUTHD={palm:{sq:1,rx:1.9,ry:.55,rz:2.15,cx:0,cz:-.3},brow:{rx:3.7,ry:2.7,rz:4.4,cx:2.05,cz:1.5},scalp:{rx:2.5,ry:2.5,rz:3.0,cx:0,cz:.35}};
+// palm: rounded-rectangle slab (superellipse, power 4) with the central hollow, thenar and hypothenar eminences and the pads under the fingers
+function palmH(H,X,Z){const x=(X-H.cx)/H.rx,z=(Z-H.cz)/H.rz,q=1-x*x*x*x-z*z*z*z,E=(a,b)=>Math.exp(-a-b);return H.ry*Math.pow(Math.max(0,q),.3)-.1*E((X-.05)**2/1.1,(Z-.25)**2/1.5)+.36*E((X-1.2)**2/.42,(Z-1.05)**2/.62)+.24*E((X+1.3)**2/.3,(Z-.55)**2/1.3)+.12*E(0,(Z+1.85)**2/.1)}
+function sutHeadS(H,X,Z){if(H.sq)return palmH(H,X,Z)-H.y0;const q=1-((X-H.cx)/H.rx)**2-((Z-H.cz)/H.rz)**2;return H.ry*Math.sqrt(Math.max(0,q))-H.y0}
+function sutHead(kind,PSK,S3){const H=Object.assign({},SUTHD[kind]);H.y0=H.sq?palmH(H,0,0):H.ry*Math.sqrt(1-(H.cx/H.rx)**2-(H.cz/H.rz)**2);
  const hs=(X,Z)=>sutHeadS(H,X,Z),skC=lin(PSK),dark=lin(shade(PSK,-22)),deep=lin(shade(PSK,-45));
  // ellipsoid with planar UVs in procedure coordinates (gx = X*100+200, gy = Z*100+150) so the painted skin map lines up with the wound
  const ell=(keep,mir,sw)=>{const g=new THREE.SphereGeometry(1,sw||96,sw?Math.round(sw*2/3):64),P=g.attributes.position.array,U=g.attributes.uv.array,n=P.length/3;for(let i=0;i<n;i++){const X=P[i*3]*H.rx+H.cx,Y=P[i*3+1]*H.ry-H.y0,Z=P[i*3+2]*H.rz+H.cz;P[i*3]=X;P[i*3+1]=Y;P[i*3+2]=Z;const Xu=mir&&X>H.cx?2*H.cx-X:X;U[i*2]=(Xu*100+360)/720;U[i*2+1]=1-(Z*100+170)/340}
@@ -2967,6 +2978,28 @@ function sutHead(kind,PSK,S3){const H=Object.assign({},SUTHD[kind]);H.y0=H.ry*Ma
   put(new THREE.SphereGeometry(1,28,20),sm(skC),nx,hs(nx,2.3)+.05,2.3,.45,.62,.95).rotation.x=-.2;
   put(new THREE.SphereGeometry(1,24,18),sm(skC),nx,hs(nx,3.05)+.42,3.05,.42,.36,.4);
   [-1,1].forEach(s=>{put(new THREE.SphereGeometry(1,20,14),sm(skC),nx+s*.42,hs(nx+s*.42,3.1)+.12,3.1,.28,.26,.32);put(new THREE.SphereGeometry(1,14,10),sm(deep,{roughness:.9}),nx+s*.19,hs(nx,3.3)+.18,3.32,.12,.06,.09)});
+ }else if(kind==='palm'){
+  // hand lying palm up, fingers away from you, thumb to the right, wrist and forearm towards you
+  const pc=lin(PSK).lerp(lin('#efcdb6'),.3),pm=sm(pc,{map:skinTex(SKL.plain),roughness:.6}),crease=sm(lin(shade(PSK,-30)).lerp(lin('#efcdb6'),.15),{roughness:.8});
+  {const NR=40,NA=96,P=[],U=[],I=[];for(let j=0;j<=NR+1;j++){const r=Math.min(1,j/NR);for(let i=0;i<NA;i++){const th=i/NA*2*Math.PI,c=Math.cos(th),sn=Math.sin(th),X=H.cx+H.rx*r*Math.sign(c)*Math.sqrt(Math.abs(c)),Z=H.cz+H.rz*r*Math.sign(sn)*Math.sqrt(Math.abs(sn));
+     P.push(X,j>NR?-1.7:hs(X,Z),Z);U.push((X*100+360)/720,1-(Z*100+170)/340)}}
+   for(let j=0;j<=NR;j++)for(let i=0;i<NA;i++){const a=j*NA+i,b=j*NA+(i+1)%NA,c2=a+NA,d=b+NA;I.push(a,b,c2,b,d,c2)}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
+   const N=g.attributes.normal.array;for(let i=0;i<NA;i++){N[i*3]=0;N[i*3+1]=1;N[i*3+2]=0}
+   main=new THREE.Mesh(g,sm(pc,{map:skinTex(SKL.palm),roughness:.6}));main.receiveShadow=main.castShadow=true;grp.add(main)}
+  // a limb segment from point A along direction (dy,dz in the Y–Z plane, dx sideways) with rounded ends
+  const seg=(x,y,z,dx,dy,dz,L,r0,r1)=>{const l=Math.hypot(dx,dy,dz);dx/=l;dy/=l;dz/=l;const o=put(new THREE.CylinderGeometry(r1,r0,L,20),pm,x+dx*L/2,y+dy*L/2,z+dz*L/2);o.rotation.order='YXZ';o.rotation.x=Math.acos(Math.max(-1,Math.min(1,dy)));o.rotation.y=Math.atan2(dx,dz);
+   put(new THREE.SphereGeometry(r1,18,12),pm,x+dx*L,y+dy*L,z+dz*L);return [x+dx*L,y+dy*L,z+dz*L]};
+  const z0=H.cz-H.rz+.25;
+  // fingers: little, ring, middle, index (slightly flexed at rest), each with palmar creases at the joints
+  [[-1.32,.33,.78],[-.46,.37,.95],[.4,.38,1],[1.22,.36,.9]].forEach(([fx,fr,k])=>{let p=[fx,hs(fx,z0)-fr*.75,z0];put(new THREE.SphereGeometry(fr*1.05,18,12),pm,...p);
+   [[1.25,.14],[.8,.32],[.62,.28]].reduce((acc,[L,a],n)=>{const A=acc.a+a,q=seg(...acc.p,0,Math.sin(A),-Math.cos(A),L*k,fr*(1-n*.06),fr*(.94-n*.08));
+    put(new THREE.SphereGeometry(1,14,8),crease,acc.p[0],acc.p[1]+fr*(1-n*.06)*.96,acc.p[2],fr*.8,.012,.03);return {p:q,a:A}},{p,a:0})});
+  // thumb from the thenar eminence, angled out to the side
+  {let p=[1.62,hs(1.55,.95)-.32,.95];put(new THREE.SphereGeometry(.5,18,12),pm,...p);p=seg(...p,.78,.12,-.6,1.05,.48,.44);put(new THREE.SphereGeometry(1,14,8),crease,p[0],p[1]+.43,p[2],.36,.012,.03);seg(...p,.6,.3,-.72,.85,.42,.36)}
+  // wrist and forearm towards you, with two wrist creases
+  {const zw=H.cz+H.rz-.35,top=hs(0,zw-.1)+.02,fa=put(new THREE.CylinderGeometry(1,1,5,40),pm,0,top-.78,zw+2.4,1.42,1,.78);fa.rotation.x=Math.PI/2;
+   [zw+.25,zw+.55].forEach(z=>{const L=[];for(let k=0;k<=12;k++){const x=-1.1+2.2*k/12;L.push([x,top-.78+.78*Math.sqrt(Math.max(0,1-(x/1.42)**2))+.004,z+.03*Math.sin(k)])}tube(L,.011,crease)})}
  }else{
   const hair=skinTex(SKL.scalp);hair.wrapS=hair.wrapT=THREE.RepeatWrapping;hair.needsUpdate=true;
   main=new THREE.Mesh(ell(z=>z<1.95,0,95),sm(skC,{map:hair,roughness:.75}));main.receiveShadow=true;grp.add(main);
