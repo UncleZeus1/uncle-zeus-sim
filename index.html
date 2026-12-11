@@ -1132,7 +1132,7 @@ let PG=null;
 function pGeo(){if(PG)return PG;const G={},uc=[.012,.5];
  const TT=[[.145,.9],[.166,.888],[.174,.935],[.167,.99],[.159,1.06],[.157,1.12],[.167,1.2],[.183,1.28],[.194,1.36],[.197,1.41],[.188,1.455],[.162,1.49],[.115,1.52],[.075,1.54],[0,1.55]],TS=spline3(TT,3),TSt=spline3([[.13,.99],[.15,.984],[.158,1.02],[.159,1.06]].concat(TT.slice(5)),3);
  const bodyMod=(ph,y,r,fem,coat)=>{const c=Math.cos(ph),aph=Math.abs(Math.atan2(Math.sin(ph),c)),G2=(a,w)=>Math.exp(-(a*a)/(w*w)),side=Math.abs(Math.sin(ph));
-  if(fem){r+=(coat?.032:.03)*G2(aph-.5,.34)*(y<1.315?G2(y-1.315,coat?.09:.07):G2(y-1.315,.06));r-=(coat?.006:.011)*side*side*G2(y-1.09,.07)}
+  if(fem){r+=(coat?.038:.037)*G2(aph-.5,.34)*(y<1.315?G2(y-1.315,coat?.09:.07):G2(y-1.315,.06));r-=(coat?.009:.021)*side*side*G2(y-1.08,.075);r+=((coat?.016:.009)+.014*side*side)*G2(y-.93,.07);if(!coat){r-=.011*side*side*Math.max(0,Math.min(1,(y-1.3)/.12))}}
   else{r+=.012*G2(aph-.55,.4)*(y<1.36?G2(y-1.36,.04):G2(y-1.36,.06));r+=.006*G2(aph-.3,.3)*G2(y-1.13,.05);r-=(coat?.002:.004)*side*side*G2(y-1.09,.06)}
   if(!coat){r+=.008*G2(aph-2.45,.42)*G2(y-1.37,.07);r-=.007*G2(Math.PI-aph,.16)*(y>1.0&&y<1.47?1:0)}
   if(!coat)r-=.013*side*side*Math.max(0,Math.min(1,(y-1.18)/.14));if(y>1.45)r-=.016*Math.pow(side,2.2)*Math.min(1,(y-1.45)/.07);return r};
@@ -1140,7 +1140,7 @@ function pGeo(){if(PG)return PG;const G={},uc=[.012,.5];
  G.torso=G.torsoGeo(false);G.torsoF=G.torsoGeo(true);
  G.collar=mergeGeo([[new THREE.TorusGeometry(.068,.016,6,18),TM4(0,1.525,.005,Math.PI/2+.25,0,0,1,1.05,1)]]);
  G.shirt=mergeGeo([[G.torso],[G.collar]]);G.shirtF=mergeGeo([[G.torsoF],[G.collar]]);G.shirtT=mergeGeo([[G.torsoGeo(false,true)],[G.collar]]);
- G.pelvis=revTab([[0,.84],[.12,.84],[.152,.87],[.161,.92],[.158,.97],[.148,1.0],[0,1.005]],{xs:1.1,zs:.69,seg:18});G.pelvisF=revTab([[0,.82],[.13,.82],[.166,.86],[.176,.91],[.168,.97],[.15,1.0],[0,1.005]],{xs:1.14,zs:.72,seg:18});
+ G.pelvis=revTab([[0,.84],[.12,.84],[.152,.87],[.161,.92],[.158,.97],[.148,1.0],[0,1.005]],{xs:1.1,zs:.69,seg:18});G.pelvisF=revTab([[0,.82],[.13,.82],[.166,.86],[.176,.91],[.168,.97],[.15,1.0],[0,1.005]],{xs:1.14,zs:.655,seg:18});
  G.leg=revTab([[0,-.845],[.044,-.84],[.05,-.8],[.052,-.74],[.06,-.66],[.067,-.58],[.064,-.5],[.06,-.45],[.065,-.4],[.076,-.3],[.086,-.18],[.091,-.08],[.087,-.02],[.06,.03],[0,.045]],{seg:14,zs:1.05});
  G.shoe=mergeGeo([[new THREE.SphereGeometry(.062,10,7),TM4(0,-.818,.04,0,0,0,1,.62,1.85)],[new THREE.BoxGeometry(.112,.024,.25),TM4(0,-.853,.042)]]);
  G.sleeveS=revTab([[0,-.31],[.052,-.305],[.062,-.285],[.063,-.21],[.067,-.13],[.07,-.05],[.069,-.01],[.06,.02],[.04,.04],[0,.048]],{seg:14});
@@ -1178,8 +1178,7 @@ function pGeo(){if(PG)return PG;const G={},uc=[.012,.5];
  H.afro=shell(-F,F,hlF(.09,-.03,-.09),.178,(t,ph)=>.06+.045*t+.012*Math.sin(ph*11)*Math.sin(t*16+ph),34,13);
  H.bald=shell(.95,2*F-.95,hlF(0,-.02,-.09),hlF(0,.055,.07),.009,20,6);
  H.zeus=mergeGeo([[shell(-F,F,hlF(.095,-.07,-.11),.178,(t,ph)=>.03+.02*t+.006*Math.sin(ph*13)*Math.sin(t*9))],[panel(2.1,.32,.215,.17)]]);
- H.hijab=mergeGeo([[shell(-F,F,.085,.178,.03,30,8)],[shell(.95,2*F-.95,-.215,.1,(t,ph)=>.03+.02*(1-t)+.024*Math.exp(-(((t-.66)/.2)**2))*Math.exp(-(((Math.abs(Math.atan2(Math.sin(ph),Math.cos(ph)))-1.68)/.42)**2)),30,12)],[shell(-.95,.95,-.215,-.135,.03,12,3)],
-  [revGeo({ph0:-F,ph1:F,seg:32,rows:6,zs:.8,prof:t=>[.29-.17*t,-.43+t*.24]})]]);
+ H.hijab=mergeGeo([[shell(-F,F,.085,.178,.03,30,8)],[shell(.95,2*F-.95,-.215,.1,(t,ph)=>.03+.02*(1-t)+.024*Math.exp(-(((t-.66)/.2)**2))*Math.exp(-(((Math.abs(Math.atan2(Math.sin(ph),Math.cos(ph)))-1.68)/.42)**2)),30,12)],[shell(-.95,.95,-.215,-.135,.03,12,3)]]);
  H.cap=shell(-F,F,hlF(.075,.02,-.06),.178,t=>.022+.006*t);
  G.hair=H;
  const jawY=ph=>{const c=Math.cos(ph);return c>=0?-.128+.066*(1-Math.pow(c,1.4)):-.062-.028*(-c)};
@@ -1196,6 +1195,7 @@ function pGeo(){if(PG)return PG;const G={},uc=[.012,.5];
  // doctor coat (open at the front), lapels and pockets
  const CTS=spline3([[.224,.62],[.217,.72],[.205,.84],[.19,.95],[.172,1.05],[.174,1.13],[.186,1.22],[.2,1.3],[.208,1.37],[.209,1.42],[.198,1.465],[.17,1.5],[.125,1.53],[.09,1.552]],3),coatG=fem=>revGeo({ph0:.26,ph1:2*F-.26,seg:22,rows:CTS.length-1,xs:1.2,zs:.71,prof:(t,ph)=>{const p=CTS[Math.round(t*(CTS.length-1))];return [bodyMod(ph,p[1],p[0],fem,true)+(p[1]<1.02?.0045*Math.sin(ph*6+.5)*(1.02-p[1])/.4:0),p[1]]}});
  G.coat=mergeGeo([[coatG(false)],[new THREE.BoxGeometry(.075,.22,.012),TM4(.06,1.41,.152,-.28,0,-.42)],[new THREE.BoxGeometry(.075,.22,.012),TM4(-.06,1.41,.152,-.28,0,.42)],[new THREE.BoxGeometry(.12,.13,.012),TM4(.115,.9,.12,0,.42,0)],[new THREE.BoxGeometry(.12,.13,.012),TM4(-.115,.9,.12,0,-.42,0)],[new THREE.BoxGeometry(.085,.09,.01),TM4(.105,1.29,.135,0,.33,0)]]);G.coatF=mergeGeo([[coatG(true)],[new THREE.BoxGeometry(.075,.22,.012),TM4(.062,1.42,.158,-.2,0,-.42)],[new THREE.BoxGeometry(.075,.22,.012),TM4(-.062,1.42,.158,-.2,0,.42)],[new THREE.BoxGeometry(.12,.13,.012),TM4(.115,.9,.12,0,.42,0)],[new THREE.BoxGeometry(.12,.13,.012),TM4(-.115,.9,.12,0,-.42,0)]]);
+ G.coatFH=mergeGeo([[coatG(true)],[new THREE.BoxGeometry(.12,.13,.012),TM4(.115,.9,.12,0,.42,0)],[new THREE.BoxGeometry(.12,.13,.012),TM4(-.115,.9,.12,0,-.42,0)]]); // under a hijab shawl: no lapels
  const sc=new THREE.CatmullRomCurve3([[.062,1.215,.155],[.085,1.36,.147],[.1,1.48,.04],[0,1.548,-.085],[-.1,1.48,.04],[-.08,1.37,.15],[-.055,1.3,.156]].map(p=>new THREE.Vector3(...p)));
  G.steth=mergeGeo([[new THREE.TubeGeometry(sc,40,.008,6,false)],[new THREE.CylinderGeometry(.022,.022,.014,14),TM4(.062,1.2,.158,Math.PI/2,0,0)],[new THREE.SphereGeometry(.012,8,6),TM4(-.055,1.29,.158)]]);
  {const scF=new THREE.CatmullRomCurve3([[.07,1.2,.162],[.1,1.33,.178],[.105,1.47,.06],[0,1.548,-.085],[-.105,1.47,.06],[-.095,1.34,.178],[-.06,1.27,.168]].map(p=>new THREE.Vector3(...p)));G.stethF=mergeGeo([[new THREE.TubeGeometry(scF,40,.008,6,false)],[new THREE.CylinderGeometry(.022,.022,.014,14),TM4(.07,1.2,.164,Math.PI/2,0,0)],[new THREE.SphereGeometry(.012,8,6),TM4(-.06,1.27,.17)]])}
@@ -1224,12 +1224,22 @@ function pGeo(){if(PG)return PG;const G={},uc=[.012,.5];
   G.sleeveLo=wr(revTab([[.046,-.254],[.055,-.25],[.054,-.235],[.052,-.2],[.055,-.13],[.058,-.06],[.058,.0],[.048,.035],[0,.045]],{seg:16}),(y,ph)=>.0025*Math.sin(y*140-ph*2)*E2(y-.0,.05));
   G.handE=G.hand.clone();G.handE.translate(0,.29,0);
   G.foreE=mergeGeo([[revTab([[0,-.278],[.028,-.272],[.031,-.26],[.035,-.23],[.042,-.17],[.047,-.1],[.047,-.04],[.042,.0],[.036,.024],[0,.03]],{seg:14,xs:.9,zs:.9})],[G.handE]]);
+  // hijab shawl (body space): from a collar ring under the chin it falls over the shoulders and upper chest and a little longer at the back,
+  // following the outside of a coat (so it never sinks into clothes), with soft vertical folds and a wavy hem
+  {const cr=y=>{if(y<=CTS[0][1])return CTS[0][0];for(let i=1;i<CTS.length;i++)if(y<=CTS[i][1]){const a=CTS[i-1],b=CTS[i];return a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1])}return CTS[CTS.length-1][0]};
+   const mkCape=cf=>{const env=(ph,y)=>{const yy=Math.min(y,1.55),r=bodyMod(ph,yy,cr(yy),true,true)+.018,sn=Math.sin(ph),c=Math.cos(ph),sh=.065*Math.pow(Math.abs(sn),2.5)*Math.exp(-(((y-1.44)/.085)**2)),lp=cf?.075*Math.pow(Math.max(0,c),3)*Math.exp(-(((y-1.46)/.11)**2)):0;return [(1.032*r+sh)*sn,.71*r*c+lp]};
+   const R=16,C=48,P=[],U=[],I=[];
+   for(let j=0;j<=R;j++){const t=j/R;for(let i=0;i<=C;i++){const ph=-Math.PI+2*Math.PI*i/C,c=Math.cos(ph),ye=1.36-(cf?.1:.06)*Math.max(0,c)*Math.max(0,c)-.1*Math.max(0,-c)+.012*Math.sin(ph*7),y=1.565+(ye-1.565)*t;
+     const e=env(ph,y),s2=Math.max(0,Math.min(1,(1.565-y)/.045)),rx=.096,rz=.09,fold=1+.06*t*Math.sin(ph*10)+.025*t*Math.sin(ph*23);
+     const x=(rx*Math.sin(ph)*(1-s2)+e[0]*s2)*fold,z=(rz*c-.004)*(1-s2)+e[1]*s2*fold;P.push(x,y,z);U.push(i/C,1-t)}}
+   for(let j=0;j<R;j++)for(let i=0;i<C;i++){const a=j*(C+1)+i,b=a+1,c=a+C+1,d=c+1;I.push(a,b,c,b,d,c)}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g};G.hijabCape=mkCape(0);G.hijabCapeC=mkCape(1)}
   // belt over a tucked shirt
   G.belt=mergeGeo([[revTab([[.159,.966],[.166,.97],[.167,1.005],[.163,1.012],[.155,1.014]],{seg:32,zs:.69})],[new THREE.BoxGeometry(.004,.034,.012),TM4(.06,.99,.104,0,.5,0)],[new THREE.BoxGeometry(.004,.034,.012),TM4(-.06,.99,.104,0,-.5,0)]]);
   G.buckle=mergeGeo([[new THREE.BoxGeometry(.042,.032,.006),TM4(0,.989,.117)]]);
   // coat buttons down the right front edge
   G.coatBtn=mergeGeo([.78,.93,1.08,1.2].map(y=>{let p=CTS[0];for(const q of CTS)if(Math.abs(q[1]-y)<Math.abs(p[1]-y))p=q;const r=bodyMod(.34,y,p[0],false,true)+.003;return [new THREE.CylinderGeometry(.0075,.0075,.004,10),TM4(1.2*r*Math.sin(.34),y,.71*r*Math.cos(.34),Math.PI/2,0,0)]}));
-  ['torso','torsoF','shirt','shirtF','shirtT','pelvis','pelvisF','coat','coatF','coatBtn','steth','stethF','vneck','vneckF','tie','collar'].forEach(k=>G[k]&&G[k].scale(.86,1,1));['sleeveS','sleeveL','sleeveS2','sleeveU','sleeveLo'].forEach(k=>G[k].scale(.86,1,.86));
+  ['torso','torsoF','shirt','shirtF','shirtT','pelvis','pelvisF','coat','coatF','coatFH','coatBtn','steth','stethF','vneck','vneckF','tie','collar'].forEach(k=>G[k]&&G[k].scale(.86,1,1));['sleeveS','sleeveL','sleeveS2','sleeveU','sleeveLo'].forEach(k=>G[k].scale(.86,1,.86));
  G.lyBody=mergeGeo([[new THREE.SphereGeometry(.2,18,10),TM4(0,.76,-.49,0,0,0,1.15,.56,.58)]]);
  PG=G;return G}
 
@@ -1342,22 +1352,22 @@ function makePerson(skin,shirt,hair,o={}){const G=pGeo(),r=o.rng||Math.random,fe
  const style=o.style||(fem?(r()<.14?'hijab':['long','bun','bob','long','curly'][r()*5|0]):(old&&r()<.55?'bald':['short','short','buzz','curly','short','afro'][r()*6|0]));
  const long=o.sleeve?o.sleeve==='long':r()<.35,tuck=o.tuck!==undefined?o.tuck:(!fem&&long&&!o.pants),shK=long?(tuck?'shirt':'weave'):'knit',shoeC=o.shoe||SHOES[r()*SHOES.length|0];
  const g=new THREE.Group(),sk=mat(skin),shirtM=clothMat(shirt,shK),sleeveM=clothMat(shirt,long?'weave':'knit'),pantsM=clothMat(o.pants||PANTS[r()*PANTS.length|0],'twill'),shoeM=mat(shoeC,{roughness:.45}),soleM=mat(shade(shoeC,-30),{roughness:.8}),sockM=mat('#26262b',{roughness:.95});
- const legs=[-.092,.092].map(x=>{x*=fem?1.04:1;const p=new THREE.Group();p.position.set(x,.9,0);p.userData.bx=x;g.add(p);pMesh(G.thigh,pantsM,p);
+ const legs=[-.092,.092].map(x=>{x*=fem?1.04:1;const p=new THREE.Group();p.position.set(x,.9,0);p.userData.bx=x;g.add(p);{const th=pMesh(G.thigh,pantsM,p);if(fem)th.scale.set(1.07,1,1.05)}
   const kn=new THREE.Group();kn.position.y=-.44;p.add(kn);pMesh(G.shin,pantsM,kn);const an=new THREE.Group();an.position.y=-.4;kn.add(an);pMesh(G.sock,sockM,an);pMesh(G.shoe2,shoeM,an);pMesh(G.sole,soleM,an);p.userData.knee=kn;p.userData.ankle=an;return p});
  const hip=pMesh(fem?G.pelvisF:G.pelvis,pantsM,g),torso=pMesh(fem?G.shirtF:tuck?G.shirtT:G.shirt,shirtM,g);if(tuck){pMesh(G.belt,mat('#2b1d14',{roughness:.5}),g);pMesh(G.buckle,mat('#b8b8b8',{metalness:.6,roughness:.3}),g)}
- const arms=[-.238,.238].map((x,i)=>{const p=new THREE.Group();p.position.set(x*(fem?.95:1),1.455,0);p.rotation.z=i?.05:-.05;g.add(p);const sl=[pMesh(long?G.sleeveU:G.sleeveS2,sleeveM,p)];if(!long)pMesh(G.uArm,sk,p);
+ const arms=[-.238,.238].map((x,i)=>{const p=new THREE.Group();p.position.set(x*(fem?.925:1),1.455,0);p.rotation.z=i?.05:-.05;g.add(p);const sl=[pMesh(long?G.sleeveU:G.sleeveS2,sleeveM,p)];if(!long)pMesh(G.uArm,sk,p);
   const el=new THREE.Group();el.position.y=-.29;el.rotation.x=-.12;p.add(el);if(long)sl.push(pMesh(G.sleeveLo,sleeveM,el));pMesh(G.foreE,sk,el);p.userData.elbow=el;p.userData.sl=sl;return p});
  const hd=new THREE.Group();hd.position.y=1.71;hd.scale.setScalar(fem?.84:.87);g.add(hd);
  const eye=o.eye||(SK.indexOf(skin)>2?EYEC[r()*3|0]:EYEC[r()*EYEC.length|0]),brow=o.brow||(isGrey(hair)?'#9e9e9e':['#d9b26b','#a8642a'].includes(hair)?'#8a5a2b':'#2a1d16');
  pMesh(fem?G.headF:G.headM,faceMat(skin,{brow,eye,f:fem,old,smile:o.smile!==undefined?o.smile:r()<.6}),hd);
- if(style!=='none')pMesh(G.hair[style]||G.hair.short,style==='hijab'?clothMat(o.scarf||SCARF[r()*SCARF.length|0],'weave',1):hairMat(hair),hd);
+ let capeM=null;if(style==='hijab'){const sm2=clothMat(o.scarf||SCARF[r()*SCARF.length|0],'weave',1);pMesh(G.hair.hijab,sm2,hd);capeM=pMesh(G.hijabCape,sm2,g)}else if(style!=='none')pMesh(G.hair[style]||G.hair.short,hairMat(hair),hd);
  const beard=o.beard!==undefined?o.beard:(!fem&&r()<.28);if(beard){pMesh(beard==='zeus'?G.zbeard:G.beard,hairMat(hair,1),hd);if(beard==='zeus')pMesh(G.zbeardL,hairMat(hair),hd)}
  const ind=new THREE.Mesh(new THREE.OctahedronGeometry(.09),new THREE.MeshBasicMaterial({color:0x4cd480}));ind.position.y=2.15;g.add(ind);
- g.userData={legs,arms,ind,head:hd,hip,torso,fem,style,knees:legs.map(l=>l.userData.knee),elbows:arms.map(a=>a.userData.elbow)};return g}
+ g.userData={legs,arms,ind,head:hd,hip,torso,fem,style,cape:capeM,knees:legs.map(l=>l.userData.knee),elbows:arms.map(a=>a.userData.elbow)};return g}
 let badgeM=null;
-function staffBadge(g,x,y,z,ry){x*=.86;if(g.userData&&g.userData.fem){if(y>1.25&&y<1.38){y=y>1.305?1.42:1.2;z+=.012}}if(!badgeM)badgeM=new THREE.MeshStandardMaterial({roughness:.4,map:canvasTex(96,128,(c,w,h)=>{c.fillStyle='#ffffff';c.fillRect(0,0,w,h);c.fillStyle='#0e8f8b';c.fillRect(0,0,w,30);c.fillStyle='#f2b632';c.fillRect(8,40,30,36);c.fillStyle='#90a4ae';for(let k=0;k<4;k++)c.fillRect(46,44+k*10,40-k*6,5);c.fillStyle='#37474f';c.fillRect(8,88,80,10);c.fillRect(8,104,56,8)})});
+function staffBadge(g,x,y,z,ry){x*=.86;if(g.userData&&g.userData.style==='hijab'&&y>1.25)y=1.2;if(g.userData&&g.userData.fem){if(y>1.25&&y<1.38){y=y>1.305?1.42:1.2;z+=.012}}if(!badgeM)badgeM=new THREE.MeshStandardMaterial({roughness:.4,map:canvasTex(96,128,(c,w,h)=>{c.fillStyle='#ffffff';c.fillRect(0,0,w,h);c.fillStyle='#0e8f8b';c.fillRect(0,0,w,30);c.fillStyle='#f2b632';c.fillRect(8,40,30,36);c.fillStyle='#90a4ae';for(let k=0;k<4;k++)c.fillRect(46,44+k*10,40-k*6,5);c.fillStyle='#37474f';c.fillRect(8,88,80,10);c.fillRect(8,104,56,8)})});
  const b=pMesh(PG.badge,badgeM,g,x,y,z);b.rotation.y=ry||0;b.castShadow=false;return b}
-function addCoat(g,col){const u=g.userData,cm=clothMat(col||'#fafafa','coat',1),bm=mat('#e3e3e3',{roughness:.35}),Y0=.97,C=splitGeo(u.fem?PG.coatF:PG.coat,Y0),B=splitGeo(PG.coatBtn,Y0);pMesh(C[0],cm,g);pMesh(B[0],bm,g);
+function addCoat(g,col){if(g.userData.cape)g.userData.cape.geometry=PG.hijabCapeC;const u=g.userData,cm=clothMat(col||'#fafafa','coat',1),bm=mat('#e3e3e3',{roughness:.35}),Y0=.97,C=splitGeo(u.cape?PG.coatFH:u.fem?PG.coatF:PG.coat,Y0),B=splitGeo(PG.coatBtn,Y0);pMesh(C[0],cm,g);pMesh(B[0],bm,g);
  // the coat below the hips hangs in two panels that shear forward/back with each thigh, so a striding leg never pokes through
  u.flaps=[[C[2],B[2],u.legs[0]],[C[1],B[1],u.legs[1]]].map(([cg,bg,leg])=>{const g1=new THREE.Group();g1.position.y=Y0;g.add(g1);const g2=new THREE.Group();g1.add(g2);const g3=new THREE.Group();g2.add(g3);pMesh(cg,cm,g3).position.y=-Y0;pMesh(bg,bm,g3).position.y=-Y0;return {g1,g2,g3,leg}});flapUpd(u);
  u.arms.forEach(a=>(a.userData.sl||[a.children[0]]).forEach(m=>m.material=clothMat(col||'#fafafa','coat')))}
@@ -2213,7 +2223,7 @@ $('#zNext').onclick=zNext;
 
 /* patients */
 function spawn(){let pool=CASES.filter(c=>c.id!==lastCase&&!c.special);const wt=q=>q.proc==='suture'?1.6:1,tw=pool.reduce((a,q)=>a+wt(q),0);let pr=Math.random()*tw,pc=pool[pool.length-1];for(const q of pool){pr-=wt(q);if(pr<=0){pc=q;break}}let c=S.treated===0?CASES[0]:pc;if(S.outbreak>0&&S.treated>0){c=CASES.find(q=>q.id==='salm');S.outbreak--;save()}lastCase=c.id;
- const pk=SK[Math.random()*6|0],g=makePerson(pk,SHIRTS[Math.random()*8|0],HRC[Math.random()*5|0]);g.position.set(0,0,9);scene.add(g);
+ const pk=SK[Math.random()*6|0],old=(c.age||30)>=62,g=makePerson(pk,SHIRTS[Math.random()*8|0],old?['#9e9e9e','#cfcfcf','#e8e8e8'][Math.random()*3|0]:HRC[Math.random()*5|0],{female:c.sex?c.sex==='F':undefined,old});g.position.set(0,0,9);scene.add(g);
  pat={c,g,skin:pk,st:'walk',path:[[0,4.4],[-2.4,-.6],[-2.7,-3.2]],rev:{},given:[],stab:S.upg.trolley&&c.emerg?120:100,iv:false,fixed:false,touched:false,clean:false,wrong:0,hist:{},
   dxs:c.dx.map((t,i)=>({t,ok:!i})).sort(()=>Math.random()-.5)};
  g.traverse(o=>{if(o.isMesh)o.userData.pat=1});chart();toast(`New patient arriving: ${c.name}`,'gold')}
